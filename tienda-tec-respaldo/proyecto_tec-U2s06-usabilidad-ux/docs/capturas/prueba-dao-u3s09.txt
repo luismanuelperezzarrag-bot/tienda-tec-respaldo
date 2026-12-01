@@ -1,0 +1,11 @@
+Prueba del ProductoDAO
+
+[OK   ] obtenerTodos() devuelve al menos un producto
+[OK   ] obtenerTodos() devuelve objetos Producto
+[OK   ] buscarPorId() encuentra un producto que existe
+[OK   ] buscarPorId() lanza OutOfBoundsException si no existe
+[OK   ] buscarPorNombre('Mous') encuentra el primer producto
+[OK   ] buscarPorNombre("' OR '1'='1") se trata como texto, no como SQL
+[OK   ] una falla de la base se convierte en AccesoDatosException
+
+Resultado: el DAO funciona como se espera.

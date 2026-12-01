@@ -1,0 +1,3 @@
+productos.php con MariaDB apagada: HTTP 503
+index.php con MariaDB apagada: HTTP 503
+producto-detalle.php con MariaDB apagada: HTTP 503

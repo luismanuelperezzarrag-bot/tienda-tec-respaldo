@@ -1,19 +1,22 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/datos/RepositorioProductos.php';
+require_once __DIR__ . '/../src/datos/conectar.php';
+require_once __DIR__ . '/../src/datos/ProductoDAO.php';
 require_once __DIR__ . '/../src/utilidades/vistas.php';
-
-$repositorio = new RepositorioProductos(__DIR__ . '/../datos/datos.json');
 
 $idSolicitado = (int) filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 $productoEncontrado = true;
+$servicioDisponible = true;
 
 try {
-    $producto = $repositorio->buscarPorId($idSolicitado);
+    $producto = (new ProductoDAO(conectar()))->buscarPorId($idSolicitado);
 } catch (OutOfBoundsException $error) {
     $productoEncontrado = false;
     http_response_code(404);
+} catch (AccesoDatosException $error) {
+    $servicioDisponible = false;
+    marcarServicioNoDisponible();
 }
 ?>
 <!doctype html>
@@ -21,7 +24,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tienda Tec - <?= $productoEncontrado ? escapar($producto->obtenerNombre()) : 'Producto no encontrado' ?></title>
+    <title>Tienda Tec - <?= !$servicioDisponible ? 'Catálogo no disponible' : ($productoEncontrado ? escapar($producto->obtenerNombre()) : 'Producto no encontrado') ?></title>
     <link rel="stylesheet" href="assets/css/estilos.css">
 </head>
 <body>
@@ -44,7 +47,10 @@ try {
             </ol>
         </nav>
 
-        <?php if ($productoEncontrado): ?>
+        <?php if (!$servicioDisponible): ?>
+            <h1>Catálogo no disponible</h1>
+            <?php mostrarAvisoServicio(); ?>
+        <?php elseif ($productoEncontrado): ?>
             <article>
                 <img src="<?= escapar($producto->obtenerImagen()) ?>" alt="Foto de <?= escapar($producto->obtenerNombre()) ?>">
                 <div class="tarjeta-producto-info">
